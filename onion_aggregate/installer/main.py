@@ -6,9 +6,10 @@ import argparse
 import sys
 from pathlib import Path
 
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
-from onion_aggregate.core.config import APP_NAME
+from onion_aggregate.core.config import APP_NAME, get_app_icon_path
 from onion_aggregate.installer.installer_window import InstallerWindow
 
 
@@ -20,6 +21,9 @@ def main() -> int:
 
     app = QApplication([sys.argv[0], *qt_args])
     app.setApplicationName(f"{APP_NAME} Setup")
+    icon_path = get_app_icon_path()
+    if icon_path is not None:
+        app.setWindowIcon(QIcon(str(icon_path)))
 
     initial_dir = Path(args.install_dir) if args.install_dir else None
     window = InstallerWindow(uninstall_mode=args.uninstall, initial_dir=initial_dir)

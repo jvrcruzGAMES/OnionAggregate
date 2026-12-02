@@ -23,8 +23,11 @@ from onion_aggregate.core.search_engine import (
 from onion_aggregate.core.tor_manager import TorManager, detect_tor_platform
 from onion_aggregate.installer.installer_core import (
     MAIN_EXE_NAME,
+    RemoteRelease,
     get_installed_info,
     install_or_update,
+    is_newer_version,
+    select_release_asset,
     uninstall_app,
 )
 
@@ -210,3 +213,33 @@ def test_installer_install_update_uninstall_roundtrip(
 
     uninstall_app(install_dir=install_dir, remove_tor_runtime=False)
     assert not install_dir.exists()
+
+
+def test_github_release_version_and_asset_selection() -> None:
+    assert is_newer_version("1.2.0", "1.0.0")
+    assert not is_newer_version("1.0.0", "1.0.0")
+    rel = RemoteRelease(
+        version="1.2.0",
+        tag_name="v1.2.0",
+        html_url="https://github.com/jvrcruzGAMES/OnionAggregate/releases/tag/v1.2.0",
+        assets=[
+            {"name": "OnionAggregate.exe", "browser_download_url": "https://example.com/win.exe", "size": 100},
+            {"name": "OnionAggregate-macos-arm64.zip", "browser_download_url": "https://example.com/mac.zip", "size": 200},
+        ],
+    )
+    asset = select_release_asset(rel)
+    assert asset is not None
+    assert asset["name"] == "OnionAggregate.exe"
+
+
+def test_ios_rounded_icons_generated() -> None:
+    from PIL import Image
+
+    root = Path(__file__).resolve().parent.parent
+    png = root / "assets" / "icon.png"
+    ico = root / "assets" / "icon.ico"
+    icns = root / "assets" / "icon.icns"
+    assert png.is_file() and ico.is_file() and icns.is_file()
+    img = Image.open(png).convert("RGBA")
+    # Corner pixel (0, 0) must be transparent due to iOS rounding
+    assert img.getpixel((0, 0))[3] == 0

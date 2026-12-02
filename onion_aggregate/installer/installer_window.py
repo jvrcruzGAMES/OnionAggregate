@@ -27,10 +27,12 @@ from onion_aggregate.app.main_window import DARK_STYLESHEET
 from onion_aggregate.core.config import APP_DISPLAY_NAME, APP_NAME, APP_VERSION
 from onion_aggregate.installer.installer_core import (
     MAIN_EXE_NAME,
+    detect_macos_app_bundle,
     get_default_install_dir,
     get_installed_info,
     install_or_update,
     uninstall_app,
+    update_from_github_release,
 )
 
 
@@ -63,6 +65,21 @@ class _ActionWorker(QThread):
                     progress_cb=lambda pct, msg: self.progress.emit(pct, msg),
                 )
                 self.done.emit(True, f"{APP_NAME} v{APP_VERSION} is ready.", str(exe))
+            elif self.mode == "github_update":
+                new_ver = update_from_github_release(
+                    install_dir=self.install_dir,
+                    progress_cb=lambda pct, msg: self.progress.emit(pct, msg),
+                )
+                target = (
+                    (detect_macos_app_bundle() / "Contents" / "MacOS" / MAIN_EXE_NAME)
+                    if sys.platform == "darwin" and detect_macos_app_bundle() is not None
+                    else (self.install_dir / MAIN_EXE_NAME)
+                )
+                self.done.emit(
+                    True,
+                    f"Updated {APP_NAME} to v{new_ver} from GitHub Releases.",
+                    str(target),
+                )
             elif self.mode == "uninstall":
                 uninstall_app(
                     install_dir=self.install_dir,
@@ -168,6 +185,10 @@ class InstallerWindow(QMainWindow):
         self.update_btn.clicked.connect(lambda: self._start_action("update"))
         btn_row.addWidget(self.update_btn)
 
+        self.github_update_btn = QPushButton("Update from GitHub")
+        self.github_update_btn.clicked.connect(lambda: self._start_action("github_update"))
+        btn_row.addWidget(self.github_update_btn)
+
         self.uninstall_btn = QPushButton("Uninstall")
         self.uninstall_btn.setObjectName("panicBtn")
         self.uninstall_btn.clicked.connect(lambda: self._start_action("uninstall"))
@@ -193,6 +214,21 @@ class InstallerWindow(QMainWindow):
             self.dir_input.setText(chosen)
 
     def _refresh_state(self) -> None:
+        macos_bundle = detect_macos_app_bundle()
+        if sys.platform == "darwin" and macos_bundle is not None:
+            self.state_banner.setText(
+                f"macOS App Bundle: {macos_bundle}\n"
+                f"Current version: v{APP_VERSION}"
+            )
+            self.install_btn.setVisible(False)
+            self.update_btn.setVisible(False)
+            self.github_update_btn.setVisible(True)
+            self.uninstall_btn.setVisible(True)
+            self.remove_tor_cb.setVisible(True)
+            self.desktop_cb.setVisible(False)
+            self.start_menu_cb.setVisible(False)
+            return
+
         install_dir = Path(self.dir_input.text().strip() or str(get_default_install_dir()))
         info = get_installed_info(install_dir)
         if info is not None:
@@ -202,6 +238,7 @@ class InstallerWindow(QMainWindow):
             )
             self.install_btn.setVisible(False)
             self.update_btn.setVisible(True)
+            self.github_update_btn.setVisible(True)
             self.uninstall_btn.setVisible(True)
             self.remove_tor_cb.setVisible(True)
             if self._uninstall_requested:
@@ -213,6 +250,7 @@ class InstallerWindow(QMainWindow):
             )
             self.install_btn.setVisible(True)
             self.update_btn.setVisible(False)
+            self.github_update_btn.setVisible(False)
             self.uninstall_btn.setVisible(False)
             self.remove_tor_cb.setVisible(False)
 
@@ -231,6 +269,7 @@ class InstallerWindow(QMainWindow):
 
         self.install_btn.setEnabled(False)
         self.update_btn.setEnabled(False)
+        self.github_update_btn.setEnabled(False)
         self.uninstall_btn.setEnabled(False)
         self.launch_btn.setVisible(False)
         self.progress_bar.setValue(0)
@@ -253,6 +292,7 @@ class InstallerWindow(QMainWindow):
     def _on_done(self, ok: bool, msg: str, exe_path: str) -> None:
         self.install_btn.setEnabled(True)
         self.update_btn.setEnabled(True)
+        self.github_update_btn.setEnabled(True)
         self.uninstall_btn.setEnabled(True)
 
         if ok:

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OnionAggregate
+Comment=Privacy-first Ghost .onion search aggregator
+Exec=OnionAggregate
+Icon=onion-aggregate
+Terminal=false
+Categories=Network;Security;
+X-AppImage-Name=OnionAggregate
