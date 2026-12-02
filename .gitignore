@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+
+# Build & PyInstaller artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Tests & caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime Tor & OS artifacts
+tor-runtime/
+.DS_Store
+Thumbs.db
+*.log
