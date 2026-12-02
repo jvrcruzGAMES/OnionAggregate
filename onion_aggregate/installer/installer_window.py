@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from onion_aggregate.app.main_window import DARK_STYLESHEET
+from onion_aggregate.core.theme import DARK_STYLESHEET
 from onion_aggregate.core.config import APP_DISPLAY_NAME, APP_NAME, APP_VERSION
 from onion_aggregate.installer.installer_core import (
     MAIN_EXE_NAME,
