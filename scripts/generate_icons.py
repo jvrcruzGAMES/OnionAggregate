@@ -1,4 +1,4 @@
-"""Generate iOS-style rounded icons (PNG, ICO, ICNS) from root icon.png."""
+"""Generate iOS-style rounded icons (PNG, ICO, ICNS) from the square source."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_ICON = ROOT / "icon.png"
 ASSETS_DIR = ROOT / "assets"
+SRC_ICON = ASSETS_DIR / "icon_source.png"
 
 
 def apply_ios_rounded_mask(img: Image.Image, size: int) -> Image.Image:
@@ -35,6 +35,7 @@ def main() -> int:
     src = Image.open(SRC_ICON)
 
     icon_512 = apply_ios_rounded_mask(src, 512)
+    icon_512.save(ROOT / "icon.png", format="PNG")
     icon_512.save(ASSETS_DIR / "icon.png", format="PNG")
 
     icon_256 = apply_ios_rounded_mask(src, 256)

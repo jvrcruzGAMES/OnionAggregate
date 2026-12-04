@@ -30,6 +30,18 @@ pytest -v
 # Run main app from source
 python -m onion_aggregate.app.main
 
-# Build both PyInstaller executables into dist/
-python build.py
+# On Windows, build the standalone app, setup executable, and JPA Store package into dist/
+python build.py --version 1.2.3
 ```
+
+The `--version` argument is required for every platform build. It sets the
+version shown by the app and setup program, the Windows uninstall entry, and
+the JPA manifest. Release builds use the tag version (for example `v1.2.3`);
+manual workflow runs require a version input.
+
+Windows build outputs are `OnionAggregate.exe`, `OnionAggregate-Setup.exe`, and
+`OnionAggregate.jpa`. The setup executable embeds the standalone app and installs
+it with shortcuts and a Windows uninstall entry. The JPA package contains only
+the standalone app and its icon; JPA Store handles extraction and shortcuts, so
+no install script is needed. Its manifest uses bundle ID
+`games.jvrcruz.onionaggregate`; the JPA Store app record must use the same ID.

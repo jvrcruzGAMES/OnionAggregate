@@ -11,7 +11,10 @@ from typing import Optional
 
 APP_NAME = "OnionAggregate"
 APP_DISPLAY_NAME = "OnionAggregate — Onion Search"
-APP_VERSION = "1.0.0"
+try:
+    from onion_aggregate.core._build_version import APP_VERSION
+except ImportError:
+    APP_VERSION = "0.0.0+dev"
 APP_PUBLISHER = "OnionAggregate"
 GITHUB_REPO = "jvrcruzGAMES/OnionAggregate"
 GITHUB_RELEASES_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"

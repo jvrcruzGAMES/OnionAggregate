@@ -237,9 +237,11 @@ def test_ios_rounded_icons_generated() -> None:
 
     root = Path(__file__).resolve().parent.parent
     png = root / "assets" / "icon.png"
+    root_png = root / "icon.png"
     ico = root / "assets" / "icon.ico"
     icns = root / "assets" / "icon.icns"
     assert png.is_file() and ico.is_file() and icns.is_file()
     img = Image.open(png).convert("RGBA")
     # Corner pixel (0, 0) must be transparent due to iOS rounding
     assert img.getpixel((0, 0))[3] == 0
+    assert root_png.read_bytes() == png.read_bytes()

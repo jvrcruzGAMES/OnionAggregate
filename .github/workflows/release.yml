@@ -5,6 +5,10 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (for example 1.2.3)
+        required: true
 
 permissions:
   contents: write
@@ -12,6 +16,8 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-latest
+    env:
+      BUILD_VERSION: ${{ inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,16 +25,19 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt Pillow
       - run: python scripts/generate_icons.py
-      - run: python build.py
+      - run: python build.py --version $env:BUILD_VERSION
       - uses: actions/upload-artifact@v4
         with:
           name: windows-dist
           path: |
             dist/OnionAggregate.exe
             dist/OnionAggregate-Setup.exe
+            dist/OnionAggregate.jpa
 
   build-linux-appimage:
     runs-on: ubuntu-24.04
+    env:
+      BUILD_VERSION: ${{ inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,7 +49,7 @@ jobs:
           sudo apt-get install -y libegl1 libxcb-cursor0 libfuse2t64 zsync wget
       - run: pip install -r requirements.txt Pillow
       - run: python scripts/generate_icons.py
-      - run: python build.py
+      - run: python build.py --version "$BUILD_VERSION"
       - name: Download appimagetool and build AppImage
         run: |
           wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool
@@ -56,6 +65,8 @@ jobs:
 
   build-macos:
     runs-on: macos-latest
+    env:
+      BUILD_VERSION: ${{ inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -63,7 +74,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt Pillow
       - run: python scripts/generate_icons.py
-      - run: python build.py
+      - run: python build.py --version "$BUILD_VERSION"
       - name: Package macOS app bundle
         run: |
           cd dist
